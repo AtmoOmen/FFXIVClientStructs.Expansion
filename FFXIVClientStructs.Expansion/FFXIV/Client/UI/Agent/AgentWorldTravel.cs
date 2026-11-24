@@ -175,6 +175,13 @@ public unsafe partial struct AgentWorldTravel
 
     [MemberFunction("48 8B 81 ?? ?? ?? ?? 48 8B 91 ?? ?? ?? ?? 48 3B C2 74 ?? 48 2B D0")]
     public partial int GetDataCenterCount();
+    
+    /// <summary>
+    /// 打开跨界传送选择界面；已在排队时打开排队状态界面。
+    /// </summary>
+    /// <param name="eventInterface">界面关闭时接收事件的调用方，可为空。</param>
+    [MemberFunction("40 53 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B 01 48 8B DA 48 8B F1 FF 50 ?? 84 C0 0F 85")]
+    public partial void Open(AtkModuleInterface.AtkEventInterface* eventInterface);
 
     [StructLayout(LayoutKind.Explicit, Size = 12)]
     public struct World
