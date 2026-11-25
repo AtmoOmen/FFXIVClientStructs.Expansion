@@ -348,6 +348,26 @@ public sealed partial class InteropGenerator
             writer.WriteLine("[global::System.Runtime.CompilerServices.CompilerGeneratedAttribute]");
             writer.WriteLine($"[global::System.Runtime.InteropServices.FieldOffsetAttribute(0)] public {structInfo.Name}VirtualTable* VirtualTable;");
         }
+
+        if (structInfo.StaticVirtualTableSignature is not null ||
+            structInfo.OwnMembers.Any(member => member.Name == "StaticVirtualTablePointer"))
+            return;
+
+        foreach (var (inheritedStruct, _, offset) in resolvedInheritanceOrder)
+        {
+            if (offset != 0 ||
+                (inheritedStruct.StaticVirtualTableSignature is null &&
+                 inheritedStruct.ExtraInheritedStructInfo?.HasStaticVirtualTablePointer != true))
+                continue;
+
+            writer.WriteLine($"/// <inheritdoc cref=\"{inheritedStruct.FullyQualifiedMetadataName}.StaticVirtualTablePointer\" />");
+            writer.WriteLine("[global::System.Runtime.CompilerServices.CompilerGeneratedAttribute]");
+            writer.WriteLine
+            (
+                $"public static {structInfo.Name}VirtualTable* StaticVirtualTablePointer => ({structInfo.Name}VirtualTable*){inheritedStruct.FullyQualifiedMetadataName}.StaticVirtualTablePointer;"
+            );
+            break;
+        }
     }
 
     private static void RenderInheritedMemberFunctionPointers

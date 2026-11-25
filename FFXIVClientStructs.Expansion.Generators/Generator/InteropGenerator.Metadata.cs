@@ -170,7 +170,14 @@ public sealed partial class InteropGenerator
             true,
             new ExtraInheritedStructInfo(fields.ToImmutable(), methods.ToImmutable(), properties.ToImmutable(), memberFunctionDelegates.ToImmutable())
             {
-                MemberFunctionPointers = memberFunctionPointers.ToImmutable()
+                MemberFunctionPointers = memberFunctionPointers.ToImmutable(),
+                HasStaticVirtualTablePointer = symbol.GetMembers("StaticVirtualTablePointer")
+                                                     .OfType<IPropertySymbol>()
+                                                     .Any
+                                                     (property => property.IsStatic                                                 &&
+                                                                  property.GetMethod?.DeclaredAccessibility == Accessibility.Public &&
+                                                                  property.Type is IPointerTypeSymbol
+                                                     )
             }
         );
     }
