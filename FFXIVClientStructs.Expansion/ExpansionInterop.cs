@@ -13,12 +13,14 @@ public static class ExpansionInterop
     /// </summary>
     /// <param name="moduleCopyPointer">用于签名扫描的模块副本基址。</param>
     /// <param name="logError">由调用方提供的错误日志输出方法，接收包含未解析地址名称的完整错误消息。</param>
-    public static void Initialize
+    public static void Init
     (
-        nint           moduleCopyPointer,
-        Action<string> logError
+        nint             moduleCopyPointer,
+        out List<string> unresolvedAddresses
     )
     {
+        unresolvedAddresses = [];
+
         lock (SyncRoot)
         {
             Addresses.Register(Resolver);
@@ -30,14 +32,14 @@ public static class ExpansionInterop
                                      .ToArray();
 
             if (unresolved.Length != 0)
-                logError($"[FFXIVClientStructs.Expansion] 未能解析以下地址：\n{string.Join("\n", unresolved)}");
+                unresolvedAddresses = [.. unresolved];
         }
     }
 
     /// <summary>
     ///     清除本程序集声明的原生地址的解析结果并注销登记。
     /// </summary>
-    public static void Uninitialize()
+    public static void Uninit()
     {
         lock (SyncRoot)
         {
