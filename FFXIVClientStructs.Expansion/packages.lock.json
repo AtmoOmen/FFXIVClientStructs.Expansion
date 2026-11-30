@@ -4,9 +4,9 @@
     "net10.0-windows7.0": {
       "DailyRoutines.CodeAnalysis": {
         "type": "Direct",
-        "requested": "[2.9.0, )",
-        "resolved": "2.9.0",
-        "contentHash": "WcdNEuFWmGghPtzh6wk/LOOoFNzoVHwHcoKyOdv5VOAO7XReXJuu674pBnu9qTMCV6orowO/dK588HY7p86ufA=="
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "E7CsK/Kx61xbaw3+OGaaAHJy2yhQRDfxnE7+fWGMdXeeVVVaGu4RL/gcgPutZURIwmBf7djRCBWWBDLqgUdSKw=="
       },
       "DotNet.ReproducibleBuilds": {
         "type": "Direct",

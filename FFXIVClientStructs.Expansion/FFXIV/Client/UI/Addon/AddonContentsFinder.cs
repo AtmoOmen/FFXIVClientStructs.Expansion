@@ -374,7 +374,7 @@ public unsafe partial struct AddonContentsFinder
     /// </summary>
     /// <returns>布局资源是否加载成功。</returns>
     [VirtualFunction(46)]
-    public partial bool LoadContentsFinderUld();
+    public partial bool LoadContentsFinderULD();
 
     /// <summary>
     ///     界面建立时绑定全部控件节点、注册节点事件并应用界面值。
