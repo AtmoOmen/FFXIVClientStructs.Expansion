@@ -45,13 +45,13 @@ public unsafe partial struct AgentHwdGathererInspectionItemCount
     /// <summary>
     ///     按给定物品 id 列表重建运行时数据，并启动主表行加载。
     /// </summary>
-    /// <param name="itemIds">采集品物品 id 数组。</param>
+    /// <param name="itemIDs">采集品物品 id 数组。</param>
     /// <param name="count">物品 id 数量，超过 6 时按 6 处理。</param>
     /// <param name="argument">打开界面时传入的整数参数。</param>
     [MemberFunction("40 53 57 48 83 EC ?? 48 89 6C 24 ?? 48 8B F9 48 8B 49")]
     public partial void LoadSheet
     (
-        uint* itemIds,
+        uint* itemIDs,
         uint  count,
         int   argument
     );

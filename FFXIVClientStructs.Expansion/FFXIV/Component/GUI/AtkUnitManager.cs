@@ -44,7 +44,7 @@ public unsafe partial struct AtkUnitManager
     );
 
     [MemberFunction("E8 ?? ?? ?? ?? 4D 85 F6 0F 84 ?? ?? ?? ?? 0F B7 D6")]
-    public partial void AddAddonToHudInitAddonIds
+    public partial void AddAddonToHudInitAddonIDs
     (
         ushort addonID
     );

@@ -138,7 +138,7 @@ public unsafe partial struct RecipeSearchContext
     /// <param name="rows">表行指针数组。</param>
     /// <param name="rowCount">表行数量。</param>
     /// <param name="isReload">是否为重新加载。</param>
-    /// <param name="rowIds">表行 id 数组。</param>
+    /// <param name="rowIDs">表行 id 数组。</param>
     /// <returns>后续处理结果。</returns>
     [MemberFunction("48 89 5C 24 ?? 57 48 83 EC ?? 4C 8B 02 48 8B D9 48 89 74 24")]
     public partial nint OnRecipeRowsLoaded
@@ -147,7 +147,7 @@ public unsafe partial struct RecipeSearchContext
         void**               rows,
         uint                 rowCount,
         bool                 isReload,
-        uint*                rowIds
+        uint*                rowIDs
     );
 
     /// <summary>

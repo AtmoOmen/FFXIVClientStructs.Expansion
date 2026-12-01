@@ -10,7 +10,7 @@ public unsafe partial struct RaptureChannelManager
     [FieldOffset(0x10)]
     public ServiceConsumerConnectionManager* ConnectionManager;
     [FieldOffset(0x18)]
-    public StdVector<uint> PendingPacketIds;
+    public StdVector<uint> PendingPacketIDs;
     [FieldOffset(0x30)]
     public StdMap<uint, nint> PrimaryEntityMap;
     [FieldOffset(0x50)]
