@@ -1,5 +1,4 @@
 using NativeAtkUnitManager = FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitManager;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace FFXIVClientStructs.Expansion.FFXIV.Component.GUI;
 
@@ -43,7 +42,7 @@ public unsafe partial struct AtkUnitManager
         bool   addToHudInitList
     );
 
-    [MemberFunction("E8 ?? ?? ?? ?? 4D 85 F6 0F 84 ?? ?? ?? ?? 0F B7 D6")]
+    [MemberFunction("66 85 D2 0F 84 ?? ?? ?? ?? 48 89 5C 24 ?? 57 48 83 EC ?? 44 0F BF 81")]
     public partial void AddAddonToHudInitAddonIDs
     (
         ushort addonID
