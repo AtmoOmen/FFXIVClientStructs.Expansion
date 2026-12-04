@@ -7,7 +7,13 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock, patch
 
-from ffxiv_expansion_export import Reader, generic_parts, merge_structs, native_name
+from ffxiv_expansion_export import (
+    Reader,
+    generic_parts,
+    merge_structs,
+    native_name,
+    substitute_type,
+)
 from ffxiv_expansion_ida import run as import_expansion
 
 
@@ -93,6 +99,174 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(native_name("System.Guid"), "GUID")
         self.assertEqual(native_name("System.Guid*"), "GUID*")
         self.assertEqual(native_name("StdPair<System.Guid, byte>"), "StdPair<GUID, byte>")
+        self.assertEqual(native_name("System.Half"), "__int16")
+        self.assertEqual(
+            native_name("InteropGenerator.Runtime.Pointer`1<StdVector`1<int>>"),
+            "StdVector<int>*",
+        )
+        self.assertEqual(
+            native_name(
+                "FFXIVClientStructs.Havok.Common.Base.Container.hkRefPtr`1<hkaSkeleton>"
+            ),
+            "Common::Base::Container::hkaSkeleton*",
+        )
+
+    def test_substitution_does_not_corrupt_primitive_substrings(self):
+        replacements = {"int": "Example", "T": "unsigned int"}
+        self.assertEqual(
+            substitute_type("StdVector<int>", replacements), "StdVector<Example>"
+        )
+        self.assertEqual(substitute_type("__int64", replacements), "__int64")
+        self.assertEqual(substitute_type("unsigned int", replacements), "unsigned int")
+        self.assertEqual(
+            substitute_type("StdMap<T, int*>", replacements),
+            "StdMap<unsigned int, Example*>",
+        )
+
+    def test_generic_specialization_keeps_primitive_field_types(self):
+        upstream = {
+            "enums": [],
+            "structs": [
+                {
+                    "type": "Node",
+                    "name": "Node",
+                    "size": 4,
+                    "fields": [{"name": "Value", "type": "int", "offset": 0}],
+                    "member_functions": [],
+                },
+                {
+                    "type": "Container<int>",
+                    "name": "Container",
+                    "fields": [
+                        {"name": "Value", "type": "int", "offset": 0},
+                        {"name": "Count", "type": "__int64", "offset": 8},
+                        {"name": "Flags", "type": "unsigned int", "offset": 16},
+                    ],
+                    "member_functions": [],
+                },
+            ],
+        }
+        expansion = {
+            "enums": [],
+            "structs": [
+                {
+                    "type": "Example",
+                    "name": "Example",
+                    "size": 24,
+                    "fields": [
+                        {"name": "Values", "type": "Container<Node>", "offset": 0}
+                    ],
+                    "inherits": [],
+                    "member_functions": [],
+                    "static_member_functions": [],
+                    "static_members": [],
+                    "virtual_functions": [],
+                    "comment": "",
+                }
+            ],
+        }
+        result = merge_structs(expansion, upstream)
+        definitions = {item["type"]: item for item in result["structs"]}
+        container = definitions["Container<Node>"]
+        self.assertEqual(
+            [field["type"] for field in container["fields"]],
+            ["Node", "__int64", "unsigned int"],
+        )
+
+    def test_opaque_sheet_keeps_adjacent_fields_and_groups_real_overlap(self):
+        upstream = {
+            "enums": [],
+            "structs": [
+                {
+                    "type": "Director",
+                    "name": "Director",
+                    "size": 192,
+                    "fields": [
+                        {
+                            "name": "InstanceContentSheet",
+                            "type": "Component::Exd::Sheets::InstanceContent",
+                            "offset": 0,
+                        },
+                        {"name": "ManagedSharedGroups", "type": "int", "offset": 176},
+                    ],
+                    "member_functions": [],
+                }
+            ],
+        }
+        expansion = {
+            "enums": [],
+            "structs": [
+                {
+                    "type": "Director",
+                    "name": "Director",
+                    "size": 192,
+                    "fields": [
+                        {"name": "Known", "type": "int", "offset": 8},
+                        {"name": "Count", "type": "byte", "offset": 188},
+                    ],
+                    "inherits": [{"type": "Director", "offset": 0}],
+                    "member_functions": [],
+                    "static_member_functions": [],
+                    "static_members": [],
+                    "virtual_functions": [],
+                    "comment": "",
+                }
+            ],
+        }
+        result = merge_structs(expansion, upstream)
+        definitions = {item["type"]: item for item in result["structs"]}
+        director = definitions["Director"]
+        self.assertEqual(
+            [(field["name"], field["offset"]) for field in director["fields"]],
+            [
+                ("Layout0", 0),
+                ("ManagedSharedGroups", 176),
+                ("Count", 188),
+            ],
+        )
+        union = definitions["Director::Layout0"]
+        self.assertTrue(union["union"])
+        self.assertEqual(union["size"], 176)
+        self.assertEqual(
+            [field["name"] for field in union["fields"]],
+            ["InstanceContentSheet", "KnownView"],
+        )
+
+    def test_numeric_and_external_types_have_stable_layouts(self):
+        upstream = {"enums": [], "structs": []}
+        expansion = {
+            "enums": [],
+            "structs": [
+                {
+                    "type": "Example",
+                    "name": "Example",
+                    "size": 720,
+                    "fields": [
+                        {"name": "Point", "type": "Vector2", "offset": 0},
+                        {"name": "Color", "type": "Vector4", "offset": 8},
+                        {"name": "Transform", "type": "Matrix4x4", "offset": 24},
+                        {"name": "FeatureLevel", "type": "D3D_FEATURE_LEVEL", "offset": 88},
+                        {"name": "Caps", "type": "DIDEVCAPS", "offset": 92},
+                        {"name": "Device", "type": "LPDIRECTINPUTDEVICE8A", "offset": 136},
+                    ],
+                    "inherits": [],
+                    "member_functions": [],
+                    "static_member_functions": [],
+                    "static_members": [],
+                    "virtual_functions": [],
+                    "comment": "",
+                }
+            ],
+        }
+        result = merge_structs(expansion, upstream)
+        definitions = {item["type"]: item for item in result["structs"]}
+        self.assertEqual(definitions["Vector2"]["size"], 8)
+        self.assertEqual(definitions["Vector4"]["size"], 16)
+        self.assertEqual(definitions["Matrix4x4"]["size"], 64)
+        self.assertEqual(
+            [field["name"] for field in definitions["Example"]["fields"]],
+            ["Point", "Color", "Transform", "FeatureLevel", "Caps", "Device"],
+        )
 
     def test_guid_size_and_alignment_in_generic_layout(self):
         upstream = {

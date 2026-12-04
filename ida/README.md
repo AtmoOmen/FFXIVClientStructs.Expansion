@@ -28,7 +28,7 @@ python -m pip install dnfile PyYAML pefile capstone
 python -X utf8 -B ffxiv_expansion_export.py \
   --assembly "D:/Personal/Document/GitHub/DailyRoutines/bin/Debug/FFXIVClientStructs.Expansion.dll" \
   --ffcs-ida "D:/Personal/Document/GitHub/Dalamud/lib/FFXIVClientStructs/ida" \
-  --client "E:/Program Files (x86)/SquareEnix/FINAL FANTASY XIV - A Realm Reborn/clients/7.58/ffxiv_dx11.exe" \
+  --client "E:/Program Files (x86)/SquareEnix/FINAL FANTASY XIV - A Realm Reborn/clients/7.59/ffxiv_dx11.exe" \
   --output "expansion.generated.json"
 ```
 
