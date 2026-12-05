@@ -12,6 +12,21 @@ namespace FFXIVClientStructs.Expansion.FFXIV.Client.UI.Agent;
 public unsafe partial struct AgentHUD
 {
     /// <summary>
+    ///     更新任务信息中的跨界传送排队名次及等待时间。
+    /// </summary>
+    /// <param name="numberArray">任务信息订阅的数值数组。</param>
+    /// <param name="stringArray">任务信息订阅的字符串数组。</param>
+    /// <param name="forceUpdate">是否跳过排队信息的变化检查并强制更新。</param>
+    /// <returns>是否完成本次更新检查；排队信息未变化且未强制更新时返回 false。</returns>
+    [MemberFunction("E8 ?? ?? ?? ?? 40 0A F8 B9 ?? ?? ?? ??")]
+    public partial bool UpdateWorldTravelStatus
+    (
+        NumberArrayData* numberArray,
+        StringArrayData* stringArray,
+        bool             forceUpdate
+    );
+
+    /// <summary>
     ///     根据当前选择的时钟组合生成“基本情报”界面的时间文本，并通知界面更新。
     /// </summary>
     /// <param name="stringArray">“基本情报”界面订阅的字符串数组。</param>

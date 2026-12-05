@@ -82,14 +82,6 @@ public unsafe partial struct AgentWorldTravel
         AllWorlds != null ?
             new Span<World>(AllWorlds, AllWorldCount + 2) :
             [];
-    
-    [MemberFunction("E8 ?? ?? ?? ?? 40 0A F8 B9 ?? ?? ?? ??")]
-    public partial bool UpdateAddons
-    (
-        NumberArrayData*  numberArray,
-        StringArrayData*  stringArray,
-        bool              a4
-    );
 
     [MemberFunction("48 89 5C 24 ?? 55 56 57 41 56 41 57 48 83 EC ?? 0F B7 42")]
     public partial void OnWorldListPacket
@@ -175,7 +167,7 @@ public unsafe partial struct AgentWorldTravel
 
     [MemberFunction("48 8B 81 ?? ?? ?? ?? 48 8B 91 ?? ?? ?? ?? 48 3B C2 74 ?? 48 2B D0")]
     public partial int GetDataCenterCount();
-    
+
     /// <summary>
     /// 打开跨界传送选择界面；已在排队时打开排队状态界面。
     /// </summary>
@@ -191,10 +183,10 @@ public unsafe partial struct AgentWorldTravel
 
         [FieldOffset(2)]
         public ushort Flags;
-        
+
         [FieldOffset(4)]
         public byte DataCenterID;
-        
+
         [FieldOffset(8)]
         public uint LogMessageID;
     }
@@ -222,10 +214,10 @@ public unsafe partial struct AgentWorldTravel
     {
         [FieldOffset(0)]
         public uint LogMessageID;
-        
+
         [FieldOffset(4)]
         public ushort WorldID;
-        
+
         [FieldOffset(6)]
         private ushort unk06;
     }
